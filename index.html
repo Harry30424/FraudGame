@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/x-icon" href="HC_favicon.ico" />
+  <title>火眼金睛｜防詐大家來找碴</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud" id="hud">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🛡️</div>
+        <div>
+          <h1 class="brand-title">火眼金睛：防詐大家來找碴</h1>
+          <p class="brand-sub">限時辨識「安全／可疑」，精準標註詐騙破綻</p>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stats" id="hudStats" hidden>
+          <div class="stat-pill">
+            <span class="stat-label">關卡</span>
+            <span class="stat-value" id="roundCounter">1 / 4</span>
+          </div>
+
+          <div class="stat-pill score-pill">
+            <span class="stat-label">目前得分</span>
+            <span class="stat-value"><span id="scoreValue">0</span> <small>分</small></span>
+            <span class="pass-badge" id="passStatusBadge">目標 60 分及格</span>
+          </div>
+
+          <div class="stat-pill timer-pill" id="timerPill">
+            <span class="stat-label">剩餘時間</span>
+            <span class="stat-value" id="timerValue">30s</span>
+          </div>
+        </div>
+
+        <button type="button" class="sound-toggle-btn" id="soundToggleBtn" aria-pressed="false" title="切換音效">
+          <span id="soundToggleIcon" aria-hidden="true">🔊</span>
+          <span id="soundToggleText">音效開</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Score Progress Bar toward 60-pt pass threshold -->
+    <div class="score-track-wrap" id="scoreTrackWrap" hidden>
+      <div class="score-track-labels">
+        <span>0 分</span>
+        <span class="pass-marker-label">及格線 60 分</span>
+        <span id="maxScoreLabel">140 分</span>
+      </div>
+      <div class="score-track">
+        <div class="score-fill" id="scoreFill" style="width: 0%"></div>
+        <div class="pass-line" id="passLine" title="60 分及格線"></div>
+      </div>
+    </div>
+
+    <!-- Start Screen -->
+    <main class="screen start-screen active" id="startScreen">
+      <section class="hero-card">
+        <div class="hero-badge">反詐騙實戰訓練</div>
+        <h2>你能看穿幾個「幾乎一模一樣」的詐騙陷阱？</h2>
+        <p class="hero-desc">
+          系統將彈出 <strong>4 張情境卡片</strong>，每張並列 <strong>3～4 組高度相似</strong>的網址、QR Code 轉址預覽或客服 ID。請在限時內找出破綻！
+        </p>
+
+        <div class="rules-grid">
+          <div class="rule-item">
+            <div class="rule-icon">🔍</div>
+            <h3>1. 比對差異</h3>
+            <p>仔細觀察字元、網域結構與跳轉網址，點選「安全」或「可疑」。</p>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">🏷️</div>
+            <h3>2. 標註破綻</h3>
+            <p>若判定為「可疑」，必須選出對應破綻：<strong>子網域</strong>、<strong>錯字</strong>或<strong>短網址</strong>。</p>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">🏆</div>
+            <h3>3. 積分過關</h3>
+            <p>每成功標註／判定 1 組 <strong>+10 分</strong>，累計達 <strong>60 分</strong>即通過防詐考驗！</p>
+          </div>
+        </div>
+
+        <div class="flaw-legend">
+          <span class="legend-title">三大常見破綻提示：</span>
+          <span class="flaw-chip">子網域偽裝 <small>如 brand.com.fake.xyz</small></span>
+          <span class="flaw-chip">錯字／形近字 <small>如 7-ll、netf1ix、rn</small></span>
+          <span class="flaw-chip">短網址隱藏 <small>如 bit.ly、reurl.cc</small></span>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="startBtn">
+          <span>開始防詐挑戰</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Game Screen (Pop-up Challenge Card) -->
+    <main class="screen game-screen" id="gameScreen">
+      <div class="timer-bar-wrap">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+
+      <article class="challenge-card" id="challengeCard">
+        <div class="card-top">
+          <span class="category-badge" id="categoryBadge">網址比對</span>
+          <span class="round-hint" id="roundHint">請為以下每組選項判定「安全」或「可疑」</span>
+        </div>
+
+        <h2 class="scenario-title" id="scenarioTitle">情境載入中...</h2>
+        <p class="scenario-desc" id="scenarioDesc"></p>
+
+        <!-- 3~4 Side-by-side / Grid Comparison Items -->
+        <div class="items-grid" id="itemsGrid"></div>
+
+        <div class="card-footer">
+          <div class="selection-summary" id="selectionSummary">已完成 0 / 4 組判定</div>
+          <div class="card-actions">
+            <button class="btn btn-primary" id="submitRoundBtn" disabled>提交本題判定</button>
+            <button class="btn btn-secondary" id="nextRoundBtn" hidden>下一張卡片 →</button>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Result Screen (Pass >= 60 or Fail < 60) -->
+    <main class="screen result-screen" id="resultScreen">
+      <section class="result-card" id="resultCard">
+        <div class="result-emblem" id="resultEmblem">🏆</div>
+        <div class="result-status-tag" id="resultStatusTag">通過防詐考驗</div>
+        <h2 class="result-title" id="resultTitle">恭喜通過遊戲！</h2>
+        <p class="result-subtitle" id="resultSubtitle"></p>
+
+        <div class="result-metrics">
+          <div class="metric-box">
+            <span class="metric-label">最終得分</span>
+            <span class="metric-value highlight" id="finalScore">0 分</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">及格標準</span>
+            <span class="metric-value">60 分</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">標註正確數</span>
+            <span class="metric-value" id="finalCorrect">0 / 14</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">防詐稱號</span>
+            <span class="metric-value" id="finalRank">-</span>
+          </div>
+        </div>
+
+        <div class="result-breakdown" id="resultBreakdown"></div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary btn-lg" id="retryBtn">再挑戰一次</button>
+          <button class="btn btn-ghost" id="backHomeBtn">回到首頁</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
